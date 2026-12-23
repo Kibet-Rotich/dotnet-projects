@@ -1,0 +1,37 @@
+name: Build and test ASP.NET application
+
+# Runs only when the Ecommerce solution (or this file) changes, so the other
+# practice projects in this repo don't trigger it.
+on:
+  push:
+    branches: [main, dev]
+    paths: ["Ecommerce/**", ".github/workflows/ci.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["Ecommerce/**", ".github/workflows/ci.yml"]
+  workflow_dispatch:     # "Run workflow" button on the Actions tab
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Ecommerce   # where Ecommerce.slnx lives
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore Ecommerce.slnx
+
+      - name: Build application
+        run: dotnet build Ecommerce.slnx --no-restore
+
+      - name: Test application
+        run: dotnet test Ecommerce.slnx --no-build --verbosity normal
