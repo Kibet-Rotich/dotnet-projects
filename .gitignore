@@ -17,3 +17,6 @@ appsettings.Development.json
 
 # OS
 .DS_Store
+
+# demo output
+practice/report.txt
