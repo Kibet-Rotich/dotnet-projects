@@ -18,6 +18,8 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy => policy.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod());
 } );
 
+builder.Services.AddControllers();
+
 
 
 var app = builder.Build();
@@ -41,61 +43,61 @@ if (app.Environment.IsDevelopment())
 }
 
 
+app.MapControllers();
 
 
 
 
 
+// app.MapGet("/", () => "Hello World!");
 
-app.MapGet("/", () => "Hello World!");
+// app.MapGet("/api/health",()=> Results.Ok(new {Status = "Healthy", Timestamp = DateTime.UtcNow}));
 
-app.MapGet("/api/health",()=> Results.Ok(new {Status = "Healthy", Timestamp = DateTime.UtcNow}));
+// app.MapGet("/api/products", async (IProductService service, string? category, decimal? maxPrice, CancellationToken ct) =>
+// {
+//     var result = await service.GetAllAsync(category, maxPrice, ct);
 
-app.MapGet("/api/products", async (IProductService service, string? category, decimal? maxPrice, CancellationToken ct) =>
-{
-    var result = await service.GetAllAsync(category, maxPrice, ct);
-
-    return Results.Ok(new {data = result});
-});
+//     return Results.Ok(new {data = result});
+// });
 
 
-app.MapGet("/api/products/{id:int}", async (IProductService service, int id, CancellationToken ct) =>
-{
-    var product = await service.GetByIdAsync(id, ct);
-    return product is not null ? Results.Ok(new {data = product}) : Results.NotFound();
-});
+// app.MapGet("/api/products/{id:int}", async (IProductService service, int id, CancellationToken ct) =>
+// {
+//     var product = await service.GetByIdAsync(id, ct);
+//     return product is not null ? Results.Ok(new {data = product}) : Results.NotFound();
+// });
 
-app.MapPost("/api/products", async (IProductService service, CreateProductRequest request, CancellationToken ct) =>
-{
-    if(string.IsNullOrWhiteSpace(request.Name)) return Results.BadRequest(new{error = "Product name is empty"}); 
-    if( request.Price <= 0) return Results.BadRequest(new {error = "product price cannot be less than or equal to 0"});
-    if( request.StockQuantity <0 )return Results.BadRequest(new { error = " Stock quantity is less than 0"});
+// app.MapPost("/api/products", async (IProductService service, CreateProductRequest request, CancellationToken ct) =>
+// {
+//     if(string.IsNullOrWhiteSpace(request.Name)) return Results.BadRequest(new{error = "Product name is empty"}); 
+//     if( request.Price <= 0) return Results.BadRequest(new {error = "product price cannot be less than or equal to 0"});
+//     if( request.StockQuantity <0 )return Results.BadRequest(new { error = " Stock quantity is less than 0"});
 
-    Product newProduct = await service.CreateAsync(request, ct);
+//     Product newProduct = await service.CreateAsync(request, ct);
    
 
-    return Results.Created($"/api/products/{newProduct.Id}", newProduct);
+//     return Results.Created($"/api/products/{newProduct.Id}", newProduct);
 
-});
+// });
 
-app.MapPut("/api/products/{id:int}",async (IProductService service, int id, UpdateProductRequest request, CancellationToken ct) =>
-{
+// app.MapPut("/api/products/{id:int}",async (IProductService service, int id, UpdateProductRequest request, CancellationToken ct) =>
+// {
 
-    if(string.IsNullOrWhiteSpace(request.Name)) return Results.BadRequest(new{error = "Product name is empty"}); 
-    if( request.Price <= 0) return Results.BadRequest(new {error = "product price cannot be less than or equal to 0"});
-    if( request.StockQuantity <0 )return Results.BadRequest(new { error = " Stock quantity is less than 0"});
-
-
-    Product? product = await service.UpdateAsync(id, request,ct);
-    return product is not null ? Results.Ok( new{ data = product, message = $"Product id: {id} has been successfully updated"}) : Results.NotFound();
-
-} );
+//     if(string.IsNullOrWhiteSpace(request.Name)) return Results.BadRequest(new{error = "Product name is empty"}); 
+//     if( request.Price <= 0) return Results.BadRequest(new {error = "product price cannot be less than or equal to 0"});
+//     if( request.StockQuantity <0 )return Results.BadRequest(new { error = " Stock quantity is less than 0"});
 
 
-app.MapDelete("/api/products/{id:int}", async (IProductService service, int id, CancellationToken ct) =>
-{
-    return await service.DeleteAsync(id,ct) ? Results.NoContent() : Results.NotFound();
-});
+//     Product? product = await service.UpdateAsync(id, request,ct);
+//     return product is not null ? Results.Ok( new{ data = product, message = $"Product id: {id} has been successfully updated"}) : Results.NotFound();
+
+// } );
+
+
+// app.MapDelete("/api/products/{id:int}", async (IProductService service, int id, CancellationToken ct) =>
+// {
+//     return await service.DeleteAsync(id,ct) ? Results.NoContent() : Results.NotFound();
+// });
 
 
 
