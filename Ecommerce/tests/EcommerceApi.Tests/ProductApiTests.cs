@@ -71,3 +71,5 @@ public class ProductsApiTests : IClassFixture<CustomApiFactory>
         Assert.Equal(HttpStatusCode.NotFound, afterDeleteRes.StatusCode);
     }
 }
+
+

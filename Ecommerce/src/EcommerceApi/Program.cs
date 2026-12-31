@@ -1,13 +1,16 @@
+
 using Microsoft.EntityFrameworkCore;
+using Npgsql.EntityFrameworkCore.PostgreSQL;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite("Data Source=ecommerce.db"));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 
 builder.Services.AddScoped<IProductService, EfProductService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
